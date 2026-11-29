@@ -46,21 +46,21 @@ The page is the station's receiver:
 ## 5. AI disclosure & asset credits
 **AI tools used**
 - **Claude Code (Anthropic, Claude Opus / Fable models)** helped read the brief, shape the concept, write the code (React, CSS, Kaplay game, Web Audio, service worker, Node server), write the test scripts, draft the Hindi and French translations, and draft the README and this pack, and build the scripted walkthrough-video recorder (scripts/video/), including the narration script.
-- **Windows text-to-speech (Microsoft Heera voice, built into Windows)** voices the walkthrough narration. It is a synthetic voice, not a person.
+- **Kokoro-82M (open-weight text-to-speech, run locally via kokoro-js)** voices the walkthrough narration (voices *af_heart* and *bm_george*). These are synthetic voices, not people.
 - `<add any other AI tools your team used, or remove this line>`
 
 **Open-source credits**
 - React Bits (reactbits.dev) by David Haz: FuzzyText, DecryptedText, Noise, ShinyText (MIT + Commons Clause).
 - Kaplay game engine (MIT).
 - Preact and @preact/preset-vite (MIT); Vite (MIT).
-- Test/tooling only: axe-core (MPL-2.0), playwright-core (Apache-2.0), mp4-muxer (MIT).
+- Test/tooling only: axe-core (MPL-2.0), playwright-core (Apache-2.0), mp4-muxer (MIT), kokoro-js + Kokoro-82M (Apache-2.0).
 - "Hush, Little Baby", a traditional melody (public domain), synthesised.
 - System fonts only. There are no images, external fonts, trackers or analytics.
 
 ## 6. 60-second walkthrough (optional)
-File: `video-out/KLWS-404-walkthrough.mp4` (~64 s, 1080p, H.264/AAC, ~36 MB). Regenerate with `npm run video`.
+File: `video-out/KLWS-404-walkthrough.mp4` (52 s, 1080p, H.264/AAC, ~28 MB). Regenerate with `npm run video`.
 
-It is filmed from the live site, and the on-screen HTTP statuses are fetched live while filming. It is **narrated** by a synthetic voice (Windows' built-in *Microsoft Heera* text-to-speech, script in `scripts/video/voiceover.json`), with chapter captions for viewers watching muted. Under the voice, the station's own sound engine plays in sync and ducks while the narrator speaks.
+It is filmed from the live site, and the on-screen HTTP statuses are fetched live while filming. It is **narrated** by two synthetic **Kokoro** voices: *bm_george* as the station announcer and *af_heart* as the narrator, from the script in `scripts/video/voiceover.json`. Chapter captions are kept for viewers watching muted. Under the voice there's a soft synthesized chord bed and the station's own sound engine, both ducked while the narrator speaks, plus static-burst transitions and zoom punch-ins on the big moments.
 
 | Chapter | What you see |
 |---|---|

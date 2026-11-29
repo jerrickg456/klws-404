@@ -88,6 +88,72 @@ window.droneTo = (v, secs = 1.5) => {
   g.linearRampToValueAtTime(v, now + secs);
 };
 
+// ---------------- music bed: slow Am–F–C–G pad, ducked under the voice ----------------
+let bed;
+function startBed(ctx) {
+  bed = ctx.createGain();
+  bed.gain.value = 0;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1000;
+  lp.connect(bed).connect(duck);
+  const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [130.81, 196, 261.63], [196, 246.94, 293.66]];
+  const len = 3.4;
+  const t0 = ctx.currentTime + 0.05;
+  for (let k = 0; k < 22; k++) {
+    const notes = chords[k % 4];
+    const start = t0 + k * len;
+    [...notes, notes[0] / 2].forEach((f, j) => {
+      const o = ctx.createOscillator();
+      o.type = j === 3 ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      o.detune.value = (j - 1) * 4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(j === 3 ? 0.07 : 0.04, start + 0.9);
+      g.gain.setValueAtTime(j === 3 ? 0.07 : 0.04, start + len - 0.2);
+      g.gain.linearRampToValueAtTime(0, start + len + 0.7);
+      o.connect(g).connect(lp);
+      o.start(start);
+      o.stop(start + len + 0.8);
+    });
+  }
+}
+window.bedTo = (v, secs = 1.2) => {
+  if (!bed) return;
+  const g = bed.gain, now = radio.ctx.currentTime;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  g.linearRampToValueAtTime(v, now + secs);
+};
+
+// ---------------- transitions + punch-ins ----------------
+window.glitch = () => {
+  const el = $('#glitch');
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.classList.add('on');
+  // a short burst of static, routed with the rest of the mix
+  const ctx = radio.ctx;
+  const src = ctx.createBufferSource();
+  src.buffer = radio.noiseBuf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 2200;
+  const g = ctx.createGain();
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(0.16, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  src.connect(bp).connect(g).connect(duck);
+  src.start(t);
+  src.stop(t + 0.32);
+};
+window.zoom = (scale = 1, ox = 640, oy = 360) => {
+  const s = $('#site');
+  s.style.transformOrigin = `${ox}px ${oy - 46}px`;
+  s.style.transform = scale === 1 ? '' : `scale(${scale})`;
+};
+
 // ---------------- voiceover ----------------
 window.loadVoices = async n => {
   for (let i = 0; i < n; i++) {
@@ -129,6 +195,7 @@ window.startRecording = async () => {
   voiceGain.connect(ctx.destination);
   voiceGain.connect(dest);
   startDrone(ctx);
+  startBed(ctx);
 
   stream = await navigator.mediaDevices.getDisplayMedia({
     video: { frameRate: 30, width: { ideal: 1920, max: 1920 }, height: { ideal: 1080, max: 1080 } },
