@@ -1,0 +1,25 @@
+{
+  "name": "klws-last-transmission",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "404 Hackathon entry: the Lunar Weather Service receiver that every missing page tunes into.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.js",
+    "preview": "npm run build && node server.js",
+    "test": "node scripts/check-status.mjs",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "kaplay": "^3001.0.19",
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.65.1",
+    "vite": "^7.1.0"
+  }
+}

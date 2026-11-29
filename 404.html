@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#12090c" />
+    <title>404 · Station off air — Lunar Weather Service</title>
+    <meta name="description" content="This address could not be found. Tune in to the last transmission, or head back to Earth." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html{background:#12090c;color:#f1e6d6}
+      .boot-ghost{visibility:hidden}
+    </style>
+  </head>
+  <body>
+    <!--
+      First paint, before (or without) JavaScript. It uses the same classes as
+      the app, so the explanation and the way home appear instantly and the
+      page does not jump when the receiver starts.
+    -->
+    <div id="root">
+      <a class="skip" href="#main">Skip to main content</a>
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand__mark" aria-hidden="true">◐</span>
+          <span class="brand__text">
+            <span class="brand__name">Lunar Weather Service</span>
+            <span class="brand__call">KLWS · 40.4 FM · Tranquility Relay</span>
+          </span>
+          <span class="sr-only"> — home page</span>
+        </a>
+        <div class="controls boot-ghost" aria-hidden="true">
+          <span class="langs"><span class="chip">EN</span><span class="chip">हिं</span><span class="chip">FR</span></span>
+          <span class="chip">🔊 Sound: on · starts on your first tap</span>
+          <span class="chip">Calm mode: off</span>
+        </div>
+      </header>
+      <nav class="homebar" aria-label="Fastest way home">
+        <a class="btn btn--home" href="/"><span aria-hidden="true">⌂</span> Back to Earth</a>
+      </nav>
+      <main id="main" tabindex="-1">
+        <section class="hero hero--404" aria-labelledby="hero-title">
+          <p class="eyebrow"><span class="rec" aria-hidden="true"></span> 404 · Station off air</p>
+          <div class="hero__404" aria-hidden="true"><span class="static404">404</span></div>
+          <h1 id="hero-title" class="hero__title">This address could not be found.</h1>
+          <p class="hero__explain">
+            There is no page at <code class="path" id="boot-path">this address</code> on this site. The link may be
+            mistyped, out of date, or the page has moved. Nothing you did broke anything — the frequency simply went quiet.
+          </p>
+          <p class="hero__explain">
+            <a href="/">Back to Earth (home page)</a> · <a href="/weather/moon">Moon forecast</a> · <a href="/about">About</a>
+          </p>
+        </section>
+      </main>
+    </div>
+    <script>
+      try { document.getElementById('boot-path').textContent = decodeURIComponent(location.pathname); } catch (e) {}
+    </script>
+    <script type="module" src="/src/entries/notFound.jsx"></script>
+  </body>
+</html>
