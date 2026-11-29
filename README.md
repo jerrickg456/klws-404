@@ -51,6 +51,7 @@ The browser test checks what the judges said they'd check:
 `npm run video` films the 60-second walkthrough of the **live** site and saves `video-out/KLWS-404-walkthrough.mp4` (1080p H.264/AAC). Headless Chrome frames the live site in a small “director” page (`scripts/video/`) that adds captions, a cursor and key presses.
 - **Picture:** the director’s own tab, captured with `getDisplayMedia`. It refuses to record anything that isn’t that tab.
 - **Sound:** the site’s own Web Audio engine (`src/shared/audio.js`), driven in sync with what’s on screen.
+- **Narration:** a built-in Windows voice (*Microsoft Heera*), generated offline by `scripts/video/voice.ps1` from `scripts/video/voiceover.json`. The station ducks under the voice.
 - **Encoding:** WebCodecs + [mp4-muxer](https://github.com/Vanilagy/mp4-muxer).
 - **Real statuses:** the HTTP statuses on screen are fetched live just before filming, and filming aborts if the live 404 isn’t real.
 

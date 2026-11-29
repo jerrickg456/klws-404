@@ -13,7 +13,8 @@ const LULLABY_TUNE = [
   [0, 1], [440, 1], [494, 1], [523, 1], [494, 1], [440, 1], [392, 3]
 ];
 
-let stream, muxer, venc, aenc, drone, dest, t0, recording = false;
+let stream, muxer, venc, aenc, drone, dest, duck, voiceGain, t0, recording = false;
+const voices = [];
 const pumps = [];
 const stats = { read: 0, encoded: 0, small: 0, queueFull: 0, chunks: 0, maxQueue: 0, sizes: new Set() };
 const errors = [];
@@ -60,8 +61,7 @@ window.sfx = (name, ...a) => radio[name](...a);
 function startDrone(ctx) {
   const out = ctx.createGain();
   out.gain.value = 0;
-  out.connect(ctx.destination);
-  out.connect(dest);
+  out.connect(duck);
   [55, 82.4, 110].forEach((f, i) => {
     const o = ctx.createOscillator();
     o.type = i === 2 ? 'triangle' : 'sine';
@@ -88,6 +88,30 @@ window.droneTo = (v, secs = 1.5) => {
   g.linearRampToValueAtTime(v, now + secs);
 };
 
+// ---------------- voiceover ----------------
+window.loadVoices = async n => {
+  for (let i = 0; i < n; i++) {
+    const ab = await (await fetch(`/voice/${String(i).padStart(2, '0')}.wav`)).arrayBuffer();
+    voices.push(await radio.ctx.decodeAudioData(ab));
+  }
+  return voices.map(v => Math.round(v.duration * 100) / 100);
+};
+const duckTo = (v, secs) => {
+  const g = duck.gain, now = radio.ctx.currentTime;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  g.linearRampToValueAtTime(v, now + secs);
+};
+window.say = i => {
+  const src = radio.ctx.createBufferSource();
+  src.buffer = voices[i];
+  src.connect(voiceGain);
+  duckTo(0.35, 0.15); // the station steps back while the operator speaks
+  src.onended = () => duckTo(1, 0.6);
+  src.start();
+  return Math.round(voices[i].duration * 1000);
+};
+
 // ---------------- recording ----------------
 window.startRecording = async () => {
   await radio.start();
@@ -95,7 +119,15 @@ window.startRecording = async () => {
   radio.nodes.master.gain.setValueAtTime(0, radio.ctx.currentTime); // silent until the first click
   const ctx = radio.ctx;
   dest = ctx.createMediaStreamDestination();
-  radio.nodes.master.connect(dest);
+  duck = ctx.createGain();
+  duck.connect(ctx.destination);
+  duck.connect(dest);
+  radio.nodes.master.disconnect();
+  radio.nodes.master.connect(duck);
+  voiceGain = ctx.createGain();
+  voiceGain.gain.value = 0.22; // the recorder lifts the whole mix ~4x
+  voiceGain.connect(ctx.destination);
+  voiceGain.connect(dest);
   startDrone(ctx);
 
   stream = await navigator.mediaDevices.getDisplayMedia({

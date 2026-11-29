@@ -45,7 +45,8 @@ The page is the station's receiver:
 
 ## 5. AI disclosure & asset credits
 **AI tools used**
-- **Claude Code (Anthropic, Claude Opus / Fable models)** helped read the brief, shape the concept, write the code (React, CSS, Kaplay game, Web Audio, service worker, Node server), write the test scripts, draft the Hindi and French translations, and draft the README and this pack, and build the scripted walkthrough-video recorder (scripts/video/).
+- **Claude Code (Anthropic, Claude Opus / Fable models)** helped read the brief, shape the concept, write the code (React, CSS, Kaplay game, Web Audio, service worker, Node server), write the test scripts, draft the Hindi and French translations, and draft the README and this pack, and build the scripted walkthrough-video recorder (scripts/video/), including the narration script.
+- **Windows text-to-speech (Microsoft Heera voice, built into Windows)** voices the walkthrough narration. It is a synthetic voice, not a person.
 - `<add any other AI tools your team used, or remove this line>`
 
 **Open-source credits**
@@ -57,18 +58,18 @@ The page is the station's receiver:
 - System fonts only. There are no images, external fonts, trackers or analytics.
 
 ## 6. 60-second walkthrough (optional)
-File: `video-out/KLWS-404-walkthrough.mp4` (56 s, 1080p, H.264/AAC, ~34 MB). Regenerate with `npm run video`.
+File: `video-out/KLWS-404-walkthrough.mp4` (~64 s, 1080p, H.264/AAC, ~36 MB). Regenerate with `npm run video`.
 
-It is filmed from the live site, and the on-screen HTTP statuses are fetched live while filming. The sound is the site’s own engine.
+It is filmed from the live site, and the on-screen HTTP statuses are fetched live while filming. It is **narrated** by a synthetic voice (Windows' built-in *Microsoft Heera* text-to-speech, script in `scripts/video/voiceover.json`), with chapter captions for viewers watching muted. Under the voice, the station's own sound engine plays in sync and ducks while the narrator speaks.
 
-| Time | Chapter | What you see |
-|---|---|---|
-| 0:00 | Title | KLWS 40.4 FM, World 04-A Haunted, The Last Transmission |
-| 0:03 | 01 · The lost address | A nonsense URL is typed and the custom page loads with an **HTTP 404** badge. A live HTTP check panel shows /this-does-not-exist 404, /a/b/c 404, /weather/mars 404, / 200, favicon 200. |
-| 0:11 | 02 · Helpful first | The plain-language explanation and **Back to Earth** |
-| 0:14 | 03 · The receiver | First click: the station’s sound fades in. Dragging the dial clears the static, it locks at 40.4, and the final bulletin decodes (stamp toast). |
-| 0:24 | 04 · The night desk | Night Shift: flying the signal from the Moon toward Earth |
-| 0:31 | 05 · Keyboard only | Shift+Tab to the dial, arrow keys retune it, S·O·S opens the logbook, and the Konami code turns on phosphor mode |
-| 0:40 | 06 · The Moon | The Moon is turned to full, then 41.7 plays the lullaby for satellites (stamp toast) |
-| 0:48 | 07 · For everyone | हिन्दी → Français → English, plus reduced motion, offline and 14 stamps |
-| 0:52 | End card | “Lost should never mean stranded.” · klws-404.vercel.app · github.com/jerrickg456/klws-404 |
+| Chapter | What you see |
+|---|---|
+| Title | KLWS 40.4 FM, World 04-A Haunted, The Last Transmission |
+| 01 · The lost address | A nonsense URL is typed and the custom page loads with an **HTTP 404** badge. A live HTTP check panel shows /this-does-not-exist 404, /a/b/c 404, /weather/mars 404, / 200, favicon 200. |
+| 02 · Helpful first | The plain-language explanation and **Back to Earth** |
+| 03 · The receiver | First click: the station’s sound fades in. Dragging the dial clears the static, it locks at 40.4, and the final bulletin decodes (stamp toast). |
+| 04 · The night desk | Night Shift: flying the signal from the Moon toward Earth |
+| 05 · Keyboard only | Shift+Tab to the dial, arrow keys retune it, S·O·S opens the logbook, and the Konami code turns on phosphor mode |
+| 06 · The Moon | The Moon is turned to full, then 41.7 plays the lullaby for satellites (stamp toast) |
+| 07 · For everyone | हिन्दी → Français → English, plus reduced motion, offline and 14 stamps |
+| End card | “Lost should never mean stranded.” · klws-404.vercel.app · github.com/jerrickg456/klws-404 |

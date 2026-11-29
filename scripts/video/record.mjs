@@ -5,6 +5,8 @@
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 
 const SITE = (process.env.SITE || 'https://klws-404.vercel.app').replace(/\/$/, '');
@@ -23,6 +25,13 @@ const rows = [
 console.log('live statuses:', rows.map(r => `${r[0]} ${r[1]}`).join(' · '));
 if (rows[0][1] !== 404 || rows[3][1] !== 200) throw new Error('Live site is not returning the expected statuses — not filming.');
 
+// voiceover: generated offline by scripts/video/voice.ps1 (a built-in Windows voice)
+const VOICE_DIR = new URL('../../video-out/voice/', import.meta.url);
+if (!existsSync(new URL('durations.json', VOICE_DIR))) {
+  execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('./voice.ps1', import.meta.url))], { stdio: 'inherit' });
+}
+const VOICE_LINES = JSON.parse(await readFile(new URL('durations.json', VOICE_DIR), 'utf8')).length;
+
 // 2 — serve the director page on localhost (getDisplayMedia needs a secure context)
 const html = await readFile(new URL('./director.html', import.meta.url));
 // the director, the MP4 muxer, and the site's OWN sound engine + routes (for the echo frequency)
@@ -33,6 +42,11 @@ const files = {
   '/routes.js': new URL('../../src/shared/routes.js', import.meta.url)
 };
 const server = createServer(async (req, res) => {
+  if (req.url.startsWith('/voice/')) {
+    const name = req.url.slice(7).replace(/[^0-9a-z.]/gi, '');
+    res.writeHead(200, { 'Content-Type': 'audio/wav' });
+    return res.end(await readFile(new URL(name, VOICE_DIR)));
+  }
   const js = files[req.url];
   res.writeHead(200, { 'Content-Type': js ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
   res.end(js ? await readFile(js) : html);
@@ -68,6 +82,16 @@ await page.goto(DIRECTOR);
 await page.waitForFunction(() => window.directorReady);
 
 // ---------- helpers ----------
+let voiceEnd = 0;
+async function say(i) {
+  const left = voiceEnd - Date.now();
+  if (left > 0) await page.waitForTimeout(left + 150); // never talk over the previous line
+  voiceEnd = Date.now() + (await page.evaluate(n => window.say(n), i));
+}
+async function voiceDone(pad = 200) {
+  const left = voiceEnd - Date.now();
+  if (left > 0) await page.waitForTimeout(left + pad);
+}
 const wait = ms => page.waitForTimeout(ms);
 const call = (name, ...args) => page.evaluate(([n, a]) => window[n](...a), [name, args]);
 const frame = () => page.frames().find(f => f.url().startsWith(SITE));
@@ -143,12 +167,15 @@ const info = await page.evaluate(() => window.__rec);
 if (info.surface !== 'browser') throw new Error('not a tab capture — aborting');
 console.log('recording:', info);
 await call('removeStart');
+console.log('voice lines (s):', JSON.stringify(await page.evaluate(n => window.loadVoices(n), VOICE_LINES)));
 
 // ================= THE SCRIPT (~60 s) =================
 // 0:00 title card
 await call('card', 'title', true);
 await call('droneTo', 0.3, 1.2);
+await say(0);
 await wait(2800);
+await voiceDone(100);
 await call('card', 'title', false);
 await call('droneTo', 0.05, 2.5);
 
@@ -156,6 +183,7 @@ if (process.env.SHORT) { await call('typeUrl', 'short test run', 60); await wait
 // 0:04 the lost address
 if (!process.env.SHORT) {
 await call('caption', '01 · THE LOST ADDRESS', 'Someone follows a link that goes <b>nowhere</b>.');
+await say(1);
 await call('typeUrl', `${new URL(SITE).host}/this-does-not-exist`, 40);
 await call('go', `${SITE}/this-does-not-exist`);
 await page.waitForFunction(() => document.querySelector('#site').contentWindow !== null);
@@ -172,6 +200,7 @@ const home = site.locator('a.btn--home');
 const [hx, hy] = await centre(home);
 await glide(hx, hy, 800);
 await call('caption', '02 · HELPFUL FIRST', 'Plain words, the exact missing address, and a big way <b>home</b>.');
+await say(2);
 await wait(2000);
 
 // 0:17 the receiver
@@ -179,6 +208,7 @@ await clickEl(site.locator('#hero-title'), 500); // first gesture: the station's
 await call('soundOn');
 await call('tune', 38.4);
 await call('caption', '03 · THE RECEIVER', 'The broken URL is a dead frequency. <b>Tune the dial…</b>', 'top');
+await say(3);
 await scrollTo('.receiver');
 await dragDial(38.4, 40.4, 3400);
 await call('caption', '03 · THE RECEIVER', '…and the night operator’s <b>final bulletin</b> comes through.', 'top');
@@ -194,6 +224,7 @@ await startBtn.waitFor({ timeout: 20000 }).catch(async e => {
   throw e;
 });
 await call('caption', '04 · THE NIGHT DESK', '<b>Night Shift</b>: carry the last signal from the Moon to Earth.');
+await say(4);
 await clickEl(startBtn, 500);
 await call('hideCursor');
 setTimeout(() => call('caption', '', '').catch(() => {}), 2200); // clear the HUD once play is under way
@@ -207,6 +238,7 @@ await press('Escape', 'Esc', 500);
 
 // 0:39 keyboard only + secrets
 await call('caption', '05 · KEYBOARD ONLY', 'Every control works from the keyboard. The dial is a <b>real slider</b>.');
+await say(5);
 for (let i = 0; i < 8; i++) {
   const onDial = await frame().evaluate(() => document.activeElement?.id === 'dial');
   if (onDial) break;
@@ -233,6 +265,7 @@ await wait(1800);
 
 // 0:48 the moon
 await call('caption', '06 · THE MOON', 'The Moon shows <b>tonight’s real phase</b>. Turn it to full…');
+await say(6);
 for (let i = 0; i < 8; i++) {
   if (await site.locator('.lullaby-mark').count()) break;
   await clickEl(site.locator('button.moon'), i ? 140 : 600);
@@ -250,6 +283,7 @@ await wait(2600);
 await frame().evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
 await wait(700);
 await call('caption', '07 · FOR EVERYONE', 'Three languages · reduced motion · works offline · <b>14 stamps</b> to find.');
+await say(7);
 await clickEl(site.locator('button[lang="hi"]'), 500);
 await wait(950);
 await clickEl(site.locator('button[lang="fr"]'), 350);
@@ -263,7 +297,9 @@ await call('hideCursor');
 await call('soundOff', 1.2);
 await call('card', 'end', true);
 await call('droneTo', 0.3, 1.2);
-await wait(3400);
+await say(8);
+await voiceDone(600);
+await wait(1200);
 await call('droneTo', 0, 0.8);
 await wait(700);
 
