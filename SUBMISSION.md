@@ -20,7 +20,7 @@ BASE_URL=https://klws-404.vercel.app npm test             # full status + asset 
 In the browser: DevTools → Network → **Doc** filter, then load two invented URLs. The status should read **404**. Chrome's console will print one `Failed to load resource: 404` line for the document itself; that is the 404 working, not a broken asset.
 
 ## 3. Public repository + runnable README
-`https://github.com/<you>/<repo>`. The README covers the stack, `npm install && npm run preview`, the tests, and how the 404 routing works on Vercel, Netlify and Node.
+`https://github.com/jerrickg456/klws-404`. The README covers the stack, `npm install && npm run preview`, the tests, and how the 404 routing works on Vercel, Netlify and Node.
 
 ## 4. Short project story
 **World:** File 04-A, Haunted, "The Last Transmission".
@@ -45,23 +45,30 @@ The page is the station's receiver:
 
 ## 5. AI disclosure & asset credits
 **AI tools used**
-- **Claude Code (Anthropic, Claude Opus / Fable models)** helped read the brief, shape the concept, write the code (React, CSS, Kaplay game, Web Audio, service worker, Node server), write the test scripts, draft the Hindi and French translations, and draft the README and this pack.
+- **Claude Code (Anthropic, Claude Opus / Fable models)** helped read the brief, shape the concept, write the code (React, CSS, Kaplay game, Web Audio, service worker, Node server), write the test scripts, draft the Hindi and French translations, and draft the README and this pack, and build the scripted walkthrough-video recorder (scripts/video/).
 - `<add any other AI tools your team used, or remove this line>`
 
 **Open-source credits**
 - React Bits (reactbits.dev) by David Haz: FuzzyText, DecryptedText, Noise, ShinyText (MIT + Commons Clause).
 - Kaplay game engine (MIT).
 - Preact and @preact/preset-vite (MIT); Vite (MIT).
-- Test-only: axe-core (MPL-2.0), playwright-core (Apache-2.0).
+- Test/tooling only: axe-core (MPL-2.0), playwright-core (Apache-2.0), mp4-muxer (MIT).
 - "Hush, Little Baby", a traditional melody (public domain), synthesised.
 - System fonts only. There are no images, external fonts, trackers or analytics.
 
-## 6. 60-second walkthrough (optional): shot list
-| Time | Shot |
-|---|---|
-| 0:00–0:08 | Type a nonsense URL. The custom page appears. Open DevTools → Network → Doc and show **404**. |
-| 0:08–0:15 | Read the headline and explanation; point at **Back to Earth**. |
-| 0:15–0:28 | Click once (sound fades in). Drag the dial: static clears, the 404 sharpens, the bulletin decodes at 40.4. |
-| 0:28–0:40 | Open **Night Shift** and dodge some static. Show the win screen's "Back to Earth". |
-| 0:40–0:50 | Keyboard only: Tab to the dial, arrow keys, type `sos` to open the logbook, then the Konami code for phosphor mode. |
-| 0:50–0:60 | Turn the Moon to full, then tune 41.7 for the lullaby. End on a fresh tab clicking "Back to Earth" to reach home. |
+## 6. 60-second walkthrough (optional)
+File: `video-out/KLWS-404-walkthrough.mp4` (56 s, 1080p, H.264/AAC, ~34 MB). Regenerate with `npm run video`.
+
+It is filmed from the live site, and the on-screen HTTP statuses are fetched live while filming. The sound is the site’s own engine.
+
+| Time | Chapter | What you see |
+|---|---|---|
+| 0:00 | Title | KLWS 40.4 FM, World 04-A Haunted, The Last Transmission |
+| 0:03 | 01 · The lost address | A nonsense URL is typed and the custom page loads with an **HTTP 404** badge. A live HTTP check panel shows /this-does-not-exist 404, /a/b/c 404, /weather/mars 404, / 200, favicon 200. |
+| 0:11 | 02 · Helpful first | The plain-language explanation and **Back to Earth** |
+| 0:14 | 03 · The receiver | First click: the station’s sound fades in. Dragging the dial clears the static, it locks at 40.4, and the final bulletin decodes (stamp toast). |
+| 0:24 | 04 · The night desk | Night Shift: flying the signal from the Moon toward Earth |
+| 0:31 | 05 · Keyboard only | Shift+Tab to the dial, arrow keys retune it, S·O·S opens the logbook, and the Konami code turns on phosphor mode |
+| 0:40 | 06 · The Moon | The Moon is turned to full, then 41.7 plays the lullaby for satellites (stamp toast) |
+| 0:48 | 07 · For everyone | हिन्दी → Français → English, plus reduced motion, offline and 14 stamps |
+| 0:52 | End card | “Lost should never mean stranded.” · klws-404.vercel.app · github.com/jerrickg456/klws-404 |

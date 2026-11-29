@@ -1,0 +1,132 @@
+<!doctype html>
+<!--
+  Walkthrough "director": frames the LIVE site, overlays captions, a cursor and
+  key presses, and records its own tab (picture + the site's real audio) with
+  MediaRecorder. Driven by scripts/video/record.mjs. Nothing here is faked:
+  the HTTP statuses shown are fetched live by the recorder just before filming.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>KLWS walkthrough director</title>
+    <style>
+      :root {
+        --bg: #12090c;
+        --bone: #f1e6d6;
+        --ink: #ff5c61;
+        --phos: #9dff7a;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+        --mono: ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; color: var(--bone); font-family: var(--mono); }
+
+      /* mock browser chrome */
+      #chrome { position: absolute; inset: 0 0 auto 0; height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+        background: #1c1216; border-bottom: 1px solid #3a2a30; z-index: 5; }
+      .dots { display: flex; gap: 7px; }
+      .dots i { width: 12px; height: 12px; border-radius: 50%; background: #4a3940; display: block; }
+      #url { flex: 1; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: #0d0709;
+        border: 1px solid #3a2a30; font-size: 14px; color: #d9cbb8; white-space: nowrap; overflow: hidden; }
+      #url .lock { color: #8fbf7a; }
+      #url .caret { width: 2px; height: 16px; background: var(--bone); animation: blink 1s steps(2) infinite; }
+      #status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; opacity: 0; transition: opacity .3s; }
+      #status.s404 { background: var(--ink); color: var(--bg); opacity: 1; }
+      #status.s200 { background: var(--phos); color: var(--bg); opacity: 1; }
+      @keyframes blink { to { visibility: hidden; } }
+
+      #site { position: absolute; top: 46px; left: 0; width: 100%; height: calc(100% - 46px); border: 0; background: var(--bg); }
+
+      /* live HTTP check panel */
+      #net { position: absolute; top: 62px; right: 16px; width: 430px; z-index: 6; background: rgba(13, 7, 9, .96); border: 1px solid #3a2a30;
+        border-radius: 12px; padding: 14px 16px; font-size: 13px; transform: translateX(120%); transition: transform .6s cubic-bezier(.2,.8,.2,1);
+        box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+      #net.on { transform: none; }
+      #net h4 { margin: 0 0 10px; font-size: 11px; letter-spacing: .16em; color: #b9ab9c; font-weight: 600; }
+      #net .row { display: grid; grid-template-columns: 1fr 70px 80px; gap: 8px; padding: 6px 0; border-top: 1px solid #2a1d22; opacity: 0; transform: translateY(6px);
+        transition: all .35s; }
+      #net .row.show { opacity: 1; transform: none; }
+      #net .code { font-weight: 700; }
+      #net .c404 { color: var(--ink); }
+      #net .c200 { color: var(--phos); }
+      #net .head { color: #8f8478; border-top: 0; opacity: 1; transform: none; }
+
+      /* captions */
+      #cap { position: absolute; left: 50%; bottom: 34px; transform: translate(-50%, 20px); z-index: 7; max-width: 1060px; width: max-content;
+        padding: 14px 24px 16px; border-radius: 14px; background: rgba(18, 9, 12, .9); border: 1px solid #4a3038; opacity: 0;
+        transition: opacity .45s, transform .45s; box-shadow: 0 18px 50px rgba(0,0,0,.55); backdrop-filter: blur(6px); }
+      #cap.on { opacity: 1; transform: translate(-50%, 0); }
+      #cap.top { top: 62px; bottom: auto; transform: translate(-50%, -20px); }
+      #cap.top.on { transform: translate(-50%, 0); }
+      #cap .tag { display: block; font-size: 12px; letter-spacing: .2em; color: var(--ink); margin-bottom: 4px; }
+      #cap .txt { font-family: var(--serif); font-size: 29px; line-height: 1.25; }
+      #cap .txt b { color: var(--phos); font-weight: 600; }
+
+      /* title / end cards */
+      .card { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; text-align: center; background:
+        radial-gradient(ellipse 70% 60% at 50% 40%, #2a1418, var(--bg) 70%); opacity: 0; transition: opacity .8s; pointer-events: none; }
+      .card.on { opacity: 1; }
+      .card .kicker { font-size: 15px; letter-spacing: .3em; color: var(--ink); }
+      .card .big { font-family: var(--serif); font-size: 104px; line-height: 1; margin: 18px 0 12px; letter-spacing: .02em; }
+      .card .sub { font-family: var(--serif); font-style: italic; font-size: 32px; color: #e6d9c6; }
+      .card .meta { margin-top: 26px; font-size: 16px; color: #b9ab9c; letter-spacing: .08em; }
+      .card .meta b { color: var(--phos); font-weight: 600; }
+      .card .rec { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 14px var(--ink);
+        margin-right: 10px; vertical-align: middle; animation: blink 1.4s steps(2) infinite; }
+      .scan { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); }
+
+      /* cursor + key presses */
+      #cursor { position: absolute; z-index: 8; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; left: 640px; top: 400px;
+        background: rgba(241, 230, 214, .92); box-shadow: 0 0 0 3px rgba(255, 92, 97, .55), 0 4px 14px rgba(0,0,0,.5); pointer-events: none;
+        transition-property: left, top; transition-timing-function: cubic-bezier(.4,0,.2,1); opacity: 0; }
+      #cursor.on { opacity: 1; }
+      .ripple { position: absolute; z-index: 8; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid var(--ink);
+        pointer-events: none; animation: rip .6s ease-out forwards; }
+      @keyframes rip { to { transform: scale(3.4); opacity: 0; } }
+      #keys { position: absolute; right: 22px; bottom: 140px; z-index: 8; display: flex; gap: 8px; }
+      .key { min-width: 46px; padding: 8px 12px; border-radius: 10px; background: var(--bone); color: var(--bg); font-weight: 700; font-size: 20px;
+        text-align: center; box-shadow: 0 4px 0 #b3a58f, 0 10px 24px rgba(0,0,0,.5); animation: keyin .18s ease-out, keyout .4s ease-in 1.1s forwards; }
+      @keyframes keyin { from { transform: translateY(8px) scale(.9); opacity: 0; } }
+      @keyframes keyout { to { opacity: 0; transform: translateY(-6px); } }
+
+      #start { position: absolute; z-index: 20; inset: 0; width: 100%; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="chrome">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div id="url"><span class="lock">🔒</span><span id="urltext"></span><span class="caret"></span></div>
+      <span id="status"></span>
+    </div>
+    <iframe id="site" title="KLWS live site" allow="autoplay"></iframe>
+
+    <div id="net"><h4>LIVE HTTP CHECK · fetched while filming</h4><div class="row head"><span>request</span><span>status</span><span>type</span></div></div>
+    <div id="cap"><span class="tag" id="captag"></span><span class="txt" id="captxt"></span></div>
+
+    <div class="card" id="title">
+      <div class="scan"></div>
+      <div>
+        <div class="kicker"><span class="rec"></span>WORLD 04-A · HAUNTED · THE LAST TRANSMISSION</div>
+        <div class="big">KLWS 40.4 FM</div>
+        <div class="sub">a 404 page that is the receiver of a station gone silent</div>
+        <div class="meta">haX.baby 404 Hackathon</div>
+      </div>
+    </div>
+    <div class="card" id="end">
+      <div class="scan"></div>
+      <div>
+        <div class="kicker"><span class="rec"></span>STILL BROADCASTING</div>
+        <div class="big" style="font-size:76px">Lost should never<br />mean stranded.</div>
+        <div class="meta"><b>klws-404.vercel.app</b> &nbsp;·&nbsp; try any address that doesn’t exist</div>
+        <div class="meta">github.com/jerrickg456/klws-404</div>
+      </div>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="keys"></div>
+    <button id="start">start</button>
+
+    <script src="/mp4-muxer.js"></script>
+    <script type="module" src="/director.js"></script>
+  </body>
+</html>

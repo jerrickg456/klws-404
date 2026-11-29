@@ -46,6 +46,14 @@ The browser test checks what the judges said they'd check:
 
 > Chrome DevTools always prints `Failed to load resource: 404` for a page whose *document* returns 404. That line is the required behaviour, not a broken asset; the tests separate the two.
 
+## Walkthrough video
+
+`npm run video` films the 60-second walkthrough of the **live** site and saves `video-out/KLWS-404-walkthrough.mp4` (1080p H.264/AAC). Headless Chrome frames the live site in a small “director” page (`scripts/video/`) that adds captions, a cursor and key presses.
+- **Picture:** the director’s own tab, captured with `getDisplayMedia`. It refuses to record anything that isn’t that tab.
+- **Sound:** the site’s own Web Audio engine (`src/shared/audio.js`), driven in sync with what’s on screen.
+- **Encoding:** WebCodecs + [mp4-muxer](https://github.com/Vanilagy/mp4-muxer).
+- **Real statuses:** the HTTP statuses on screen are fetched live just before filming, and filming aborts if the live 404 isn’t real.
+
 ## How the 404 status works
 
 The site is a static multi-page Vite build. `404.html` sits at the root of `dist/`, and every major static host serves that file **with a real HTTP 404 status** for any unknown path: Vercel, Netlify, GitHub Pages and Cloudflare Pages. There is deliberately **no SPA rewrite** (`/* → /index.html 200`), because that would turn every 404 into a 200. `server.js` is a zero-dependency Node server that behaves the same way, for local use and tests.
@@ -112,6 +120,7 @@ scripts/check-status.mjs, scripts/e2e.mjs      bench tests
 
 - **[React Bits](https://reactbits.dev/)** by David Haz: FuzzyText, DecryptedText, Noise, ShinyText (MIT + Commons Clause). Installed from the React Bits registry. One local edit: DecryptedText's `motion.span` wrapper was replaced with a plain `span`, removing the `motion` dependency and saving about 45 KB gzipped.
 - **[Kaplay](https://kaplayjs.com/)** game engine (MIT): Night Shift.
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT): walkthrough video only.
 - Palette from the official World file 04-A: `#12090c` blackout cabinet, `#f1e6d6` station lettering, `#ff5c61` recording ink, `#9dff7a` tuning phosphor.
 - Lullaby melody: “Hush, Little Baby” (traditional, public domain), synthesised.
 - [axe-core](https://github.com/dequelabs/axe-core) and [playwright-core](https://playwright.dev/) for testing only.

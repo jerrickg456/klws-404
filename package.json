@@ -10,7 +10,8 @@
     "start": "node server.js",
     "preview": "npm run build && node server.js",
     "test": "node scripts/check-status.mjs",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs",
+    "video": "node scripts/video/record.mjs"
   },
   "dependencies": {
     "kaplay": "^3001.0.19",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
     "axe-core": "^4.14.1",
+    "mp4-muxer": "^5.2.2",
     "playwright-core": "^1.65.1",
     "vite": "^7.1.0"
   }
